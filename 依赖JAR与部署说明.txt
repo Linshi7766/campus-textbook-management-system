@@ -1,0 +1,44 @@
+成员D（M4 入库核算售后）UC-20 代码运行依赖与部署说明
+====================================================================
+一、相对小组原方案的差异（重要）
+原分工计划技术路线：JSP + Servlet + JavaBean + DAO + MySQL（utf8mb4）。
+本交付物按成员D要求改用 SQL Server，需与组长/成员B确认统一，避免两套配置：
+  1) JDBC 驱动由 mysql-connector 改为 mssql-jdbc；
+  2) DBUtil 连接串改为 jdbc:sqlserver://...（见 DBUtil.java）；
+  3) SQL 中金额、时间、自增与函数按 SQL Server 语法
+     （GETDATE()、IDENTITY、ISNULL、N'中文'、计算列 PERSISTED）；
+  4) 数据库脚本为 .sql（T-SQL），由成员B汇总建库时一并纳入。
+
+二、依赖 JAR（放入 WEB-INF/lib）
+  mssql-jdbc-12.4.2.jre8.jar      SQL Server JDBC 驱动
+  jstl.jar + standard.jar         JSP 标准标签库（settlement.jsp 使用）
+  servlet-api.jar / jsp-api.jar   Tomcat 已自带，无需重复放入
+
+三、数据库初始化顺序
+  1) 执行 M4_建表_8张表.sql（建库 + 8张表 + 约束 + 外键 + 索引）
+  2) 若单独自测，执行 M4_测试_依赖占位与样本数据.sql（占位上游表 + 样本数据 + 存储过程 + 演示）
+  3) 全组联调时跳过占位表，用 A/B/C 的真实表
+
+四、Servlet 注册（web.xml，或 @WebServlet 注解二选一）
+  <servlet>
+    <servlet-name>SettlementServlet</servlet-name>
+    <servlet-class>com.textbook.m4.controller.SettlementServlet</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>SettlementServlet</servlet-name>
+    <url-pattern>/settlement</url-pattern>
+  </servlet-mapping>
+若使用注解，在 SettlementServlet 类上加 @WebServlet("/settlement")。
+
+五、自测用例（UC-20 主流程 + 2条备选流）
+  主事件流：S001 / 2026-2027-1 生成结算单 → 应收 = 2×45.00 − 1×45.00 = 45.00 元 → 确认
+  备选1：无领取记录生成 → 应收 0.00，明细为空
+  备选2：重复生成同一学生学期 → 提示"已存在结算单，禁止重复生成"（红色）
+  备选3：退货回滚后金额校验 → 退货金额冲减，勾稽通过
+
+六、包结构
+  com.textbook.m4.entity    实体类
+  com.textbook.m4.dao       DBUtil + DAO/Impl（SQL Server）
+  com.textbook.m4.service   Service/Impl（事务、费用公式）
+  com.textbook.m4.controller Servlet
+  web/m4/*.jsp              界面（settlement_form.jsp、settlement.jsp）
