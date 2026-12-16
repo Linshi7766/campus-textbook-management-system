@@ -1,0 +1,37 @@
+成员C（林霆恩 · M2 学生订购售后）UC-07 代码运行依赖与部署说明
+====================================================================
+一、技术路线与跨模块对齐说明
+  1) 数据库：Microsoft SQL Server 2012+，库名 CampusTextbookDB，排序规则 Chinese_PRC_CI_AS
+     与成员D（马宇轩）M4_建表_8张表.sql 100% 兼容：
+     - dbo.student 主键 student_id NVARCHAR(32)
+     - dbo.order_item 主键 order_item_id BIGINT IDENTITY(1,1)
+     - 时间统一 DATETIME，金额 DECIMAL(10,2)，中文列 NVARCHAR
+  2) 应用层：JDK 8 + Tomcat 9 + JSP + Servlet + JavaBean + DAO + mssql-jdbc
+  3) 公共界面：order_add.jsp 引入公共头尾（将 02_设计/界面规范与原型/ 下 common_header.jsp、
+     common_footer.jsp 放入 web/common/，common.css 放入 web/css/）
+
+二、依赖 JAR（放入 WEB-INF/lib，与成员D保持同一套依赖）
+  mssql-jdbc-12.4.2.jre8.jar      SQL Server JDBC 驱动
+  jstl.jar + standard.jar         JSP 标准标签库
+  servlet-api.jar / jsp-api.jar   Tomcat 9 已自带，无需重复放入
+
+三、数据库初始化顺序
+  1) 独立自测：先执行 02_设计/数据库SQL/M2_建表_4张表.sql
+               再执行 03_程序/测试数据与自测/M2_测试_依赖占位与样本数据.sql
+  2) 全组联调：按 A(M1) → B(公共sys_user/M3) → C(M2_建表_4张表.sql) → D(M4_建表_8张表.sql) 顺序执行
+
+四、Servlet 注册（OrderServlet 已使用 @WebServlet("/m2/order")，也可用 web.xml 注册）
+  访问地址：http://localhost:8080/<项目上下文>/m2/order?studentId=S003&semester=2026-2027-1
+
+五、UC-07 自测用例（主事件流 + 3 条备选事件流）
+  主事件流：学生 S003 勾选 KM20262027001 中 JC003（1册，48.50元）提交 → 绿色提示生成 SG20262027004
+  备选1（重复订购）：学生 S001 再次勾选 JC001 提交 → 红色提示“在 2026-2027-1 学期已存在有效订购，禁止重复订购”
+  备选2（非已发布科目池）：提交 KM20262027002（未发布）下的 JC004 → 红色提示“不在本学期已发布科目池中，禁止订购”
+  备选3（订购已截止）：将批次 order_deadline 改为过去时间后提交 → 红色提示“订购已截止，无法提交订购”
+
+六、包结构
+  com.textbook.m2.entity      Clazz / Student / StudentOrder / OrderItem / PoolTextbookVO
+  com.textbook.m2.dao         DBUtil / OrderDAO / OrderDAOImpl
+  com.textbook.m2.service     OrderService / OrderServiceImpl
+  com.textbook.m2.controller  OrderServlet
+  web/m2/order_add.jsp        UC-07 界面
