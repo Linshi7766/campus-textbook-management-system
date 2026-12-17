@@ -18,3 +18,6 @@ desktop.ini
 .DS_Store
 __pycache__/
 *.pyc
+
+# 发群用本地打包副本（内容已在仓库中展开维护）
+林霆恩.zip

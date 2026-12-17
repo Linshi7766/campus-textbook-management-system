@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>M2 学生订购售后 · 界面原型预览（UC-06～UC-10）</title>
+  <link rel="stylesheet" href="common.css" />
+  <style>
+    .proto-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .proto-tab { padding: 7px 14px; border-radius: 4px; border: 1px solid #1B365D; background: #fff; color: #1B365D; cursor: pointer; font-weight: 600; }
+    .proto-tab.active { background: #1B365D; color: #fff; }
+    .proto-panel { display: none; }
+    .proto-panel.active { display: block; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 20px; margin-bottom: 14px; }
+    .form-item { display: flex; flex-direction: column; gap: 4px; }
+    .form-item label { font-weight: 600; color: #374151; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">校园教材征订管理系统（学生端原型）</div>
+    <nav class="nav-links">
+      <a href="#" onclick="showTab('uc06');return false;">可选目录 (UC-06)</a>
+      <a href="#" class="active" onclick="showTab('uc07');return false;">填写自主订购 (UC-07)</a>
+      <a href="#" onclick="showTab('uc08');return false;">修改/撤销订购 (UC-08)</a>
+      <a href="#" onclick="showTab('uc09');return false;">退换申请 (UC-09)</a>
+      <a href="#" onclick="showTab('uc10');return false;">我的订购记录 (UC-10)</a>
+    </nav>
+    <div class="user-info">学生：<strong>张三（S001 · 信管2403）</strong></div>
+  </header>
+
+  <main class="container">
+    <div class="proto-tabs">
+      <button class="proto-tab" onclick="showTab('uc06')">UC-06 查看可选目录</button>
+      <button class="proto-tab active" onclick="showTab('uc07')">UC-07 填写自主订购（编程验证）</button>
+      <button class="proto-tab" onclick="showTab('uc08')">UC-08 修改/撤销订购</button>
+      <button class="proto-tab" onclick="showTab('uc09')">UC-09 提交退换申请</button>
+      <button class="proto-tab" onclick="showTab('uc10')">UC-10 查询订购记录</button>
+    </div>
+
+    <!-- UC-06 -->
+    <section id="uc06" class="proto-panel card">
+      <div class="card-title">UC-06 查看已发布可选教材目录（catalog_list.jsp）</div>
+      <div class="alert alert-info">当前科目池批次：KM20262027001（状态：已发布）｜ 订购截止时间：2027-01-31 23:59:59（未发布与已关闭批次不可见）</div>
+      <div class="toolbar">
+        <div class="query-group">
+          <label>学年学期：</label><select><option>2026-2027-1</option></select>
+          <label>教材/课程关键字：</label><input type="text" placeholder="输入书名/ISBN/课程名" />
+          <button class="btn btn-primary">查询</button>
+        </div>
+        <button class="btn btn-primary" onclick="showTab('uc07')">前往自主订购</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>教材编号</th><th>教材名称</th><th>ISBN</th><th>所属课程</th><th>出版社</th><th>档案单价（元）</th><th>限购上限（册）</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td>JC001</td><td class="text-left">管理信息系统（第七版）</td><td>978-7-302-54321-1</td><td>管理信息系统</td><td>清华大学出版社</td><td class="text-right">45.00</td><td>2</td><td><a href="#" onclick="showTab('uc07');return false;">订购</a></td></tr>
+          <tr><td>JC002</td><td class="text-left">数据库系统概论（第六版）</td><td>978-7-04-059123-4</td><td>数据库原理与应用</td><td>高等教育出版社</td><td class="text-right">52.00</td><td>1</td><td><a href="#" onclick="showTab('uc07');return false;">订购</a></td></tr>
+          <tr><td>JC003</td><td class="text-left">信息系统分析与设计</td><td>978-7-111-68812-3</td><td>信息系统分析与设计</td><td>机械工业出版社</td><td class="text-right">48.50</td><td>1</td><td><a href="#" onclick="showTab('uc07');return false;">订购</a></td></tr>
+        </tbody>
+      </table>
+      <div class="pagination"><span>共 3 条</span><span class="page-btn current">1</span></div>
+    </section>
+
+    <!-- UC-07 -->
+    <section id="uc07" class="proto-panel active card">
+      <div class="card-title">UC-07 填写自主订购（order_add.jsp —— 个人编程验证用例）</div>
+      <div class="alert alert-success">提示示例（成功）：订购单 SG20262027004 提交成功！共订购 1 册，单价快照合计 48.50 元。</div>
+      <div class="alert alert-error">提示示例（异常）：提交失败：教材 JC001 在 2026-2027-1 学期已存在有效订购，禁止重复订购；或已超过截止时间！</div>
+      <div class="form-grid">
+        <div class="form-item"><label class="req">学生学号 / 姓名</label><input type="text" value="S001 - 张三（信管2403）" readonly /></div>
+        <div class="form-item"><label class="req">学年学期</label><input type="text" value="2026-2027-1（截止：2027-01-31 23:59）" readonly /></div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>选择</th><th>教材编号</th><th>教材名称</th><th>所属课程</th><th>单价快照（元）</th><th>限购（册）</th><th>订购数量（册）</th><th>小计（元）</th></tr></thead>
+        <tbody>
+          <tr><td><input type="checkbox" checked /></td><td>JC001</td><td class="text-left">管理信息系统（第七版）</td><td>管理信息系统</td><td class="text-right">45.00</td><td>2</td><td><input type="number" value="2" min="1" max="2" style="width:72px" /></td><td class="text-right">90.00</td></tr>
+          <tr><td><input type="checkbox" /></td><td>JC002</td><td class="text-left">数据库系统概论（第六版）</td><td>数据库原理与应用</td><td class="text-right">52.00</td><td>1</td><td><input type="number" value="1" min="1" max="1" style="width:72px" /></td><td class="text-right">52.00</td></tr>
+          <tr><td><input type="checkbox" /></td><td>JC003</td><td class="text-left">信息系统分析与设计</td><td>信息系统分析与设计</td><td class="text-right">48.50</td><td>1</td><td><input type="number" value="1" min="1" max="1" style="width:72px" /></td><td class="text-right">48.50</td></tr>
+        </tbody>
+      </table>
+      <div class="toolbar" style="margin-top:14px;">
+        <div>已选合计：<strong>2 册</strong> ｜ 预计总金额：<strong>90.00 元</strong>（按当前档案价快照）</div>
+        <div><button class="btn btn-secondary">重置</button> <button class="btn btn-primary">提交自主订购单</button></div>
+      </div>
+    </section>
+
+    <!-- UC-08 -->
+    <section id="uc08" class="proto-panel card">
+      <div class="card-title">UC-08 修改 / 撤销订购（order_edit.jsp）</div>
+      <div class="alert alert-info">规则：仅在订购截止时间（2027-01-31 23:59:59）前且状态为“待确认/已确认”的订购单允许修改数量或撤销；撤销后不计入 M3 汇总。</div>
+      <div class="form-grid">
+        <div class="form-item"><label>订购单号</label><input type="text" value="SG20262027001" readonly /></div>
+        <div class="form-item"><label>当前状态</label><input type="text" value="已确认" readonly /></div>
+        <div class="form-item"><label class="req">修改后数量（JC001，限购2册）</label><input type="number" value="1" min="1" max="2" /></div>
+        <div class="form-item"><label>撤销原因（撤销时必填）</label><input type="text" placeholder="如：已有二手教材" /></div>
+      </div>
+      <div><button class="btn btn-primary">保存修改</button> <button class="btn btn-danger">撤销整张订购单</button></div>
+    </section>
+
+    <!-- UC-09 -->
+    <section id="uc09" class="proto-panel card">
+      <div class="card-title">UC-09 提交退换申请（return_apply.jsp）</div>
+      <div class="alert alert-info">规则：仅限已领取教材在退换期限内提交；退换单（TH）不冲减原订数，由成员D（M4 UC-19）审核回滚，退款在线下完成后系统登记调账。</div>
+      <div class="form-grid">
+        <div class="form-item"><label class="req">关联领取记录 / 教材</label><select><option>LQ20262027001 - JC001 管理信息系统（已领 2 册，单价 45.00）</option></select></div>
+        <div class="form-item"><label class="req">申请类型</label><select><option>退货</option><option>换货</option></select></div>
+        <div class="form-item"><label class="req">申请数量（册）</label><input type="number" value="1" min="1" max="2" /></div>
+        <div class="form-item"><label class="req">退换原因</label><input type="text" value="缺页（第42-48页印刷缺失）" /></div>
+      </div>
+      <button class="btn btn-primary">提交退换申请（生成 TH 单）</button>
+    </section>
+
+    <!-- UC-10 -->
+    <section id="uc10" class="proto-panel card">
+      <div class="card-title">UC-10 查询订购记录与售后进度（my_orders.jsp）</div>
+      <div class="toolbar">
+        <div class="query-group">
+          <label>学年学期：</label><select><option>2026-2027-1</option></select>
+          <label>订购状态：</label><select><option>全部</option><option>已确认</option><option>部分领取</option><option>已完成</option><option>已取消</option></select>
+          <button class="btn btn-primary">查询</button>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>订购单号</th><th>教材名称</th><th>订购数</th><th>单价快照</th><th>订购状态</th><th>已领取数（H5）</th><th>退换/补订状态（H5）</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td>SG20262027001</td><td class="text-left">管理信息系统（第七版）</td><td>2</td><td class="text-right">45.00</td><td><span class="badge badge-ok">已完成</span></td><td>2（退回1）</td><td><span class="badge badge-warn">TH20262027001 退货已完成</span></td><td><a href="#" onclick="showTab('uc09');return false;">申请退换</a></td></tr>
+          <tr><td>SG20262027003</td><td class="text-left">信息系统分析与设计</td><td>1</td><td class="text-right">48.50</td><td><span class="badge badge-gray">已取消</span></td><td>0</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+      <div class="pagination"><span>共 2 条</span><span class="page-btn current">1</span></div>
+    </section>
+  </main>
+
+  <footer class="footer">北京信息科技大学 · 校园教材征订管理系统（选题9）｜ 界面规范与原型：成员C（林霆恩）</footer>
+
+  <script>
+    function showTab(id) {
+      document.querySelectorAll('.proto-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.proto-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      const idx = ['uc06','uc07','uc08','uc09','uc10'].indexOf(id);
+      if (idx >= 0) document.querySelectorAll('.proto-tab')[idx].classList.add('active');
+    }
+  </script>
+</body>
+</html>
