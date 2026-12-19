@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="860" viewBox="0 0 1260 860">
+  <rect width="1260" height="860" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1,1 L11,6 L1,11 z" fill="#333333"/>
+    </marker>
+    <style>
+      .state { fill: #EDF4FF; stroke: #5B86C8; stroke-width: 2; }
+      .stext { font-family: "Microsoft YaHei", "SimHei", sans-serif; font-size: 18px; fill: #172033; text-anchor: middle; dominant-baseline: central; }
+      .edge { fill: none; stroke: #333333; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+      .label { font-family: "Microsoft YaHei", "SimHei", sans-serif; font-size: 15px; fill: #1f2937; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+      .label-sm { font-family: "Microsoft YaHei", "SimHei", sans-serif; font-size: 13px; fill: #1f2937; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+      .title { font-family: "Microsoft YaHei", "SimHei", sans-serif; font-size: 21px; font-weight: 700; fill: #1f2d3d; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <text x="560" y="34" class="title">学生订购单（StudentOrder）状态图（成员C）</text>
+
+  <!-- states -->
+  <rect class="state" x="170" y="115" width="140" height="56" rx="9" ry="9"/>
+  <text class="stext" x="240" y="143">待确认</text>
+
+  <rect class="state" x="880" y="115" width="140" height="56" rx="9" ry="9"/>
+  <text class="stext" x="950" y="143">已取消</text>
+
+  <rect class="state" x="450" y="300" width="140" height="56" rx="9" ry="9"/>
+  <text class="stext" x="520" y="328">已确认</text>
+
+  <rect class="state" x="450" y="480" width="140" height="56" rx="9" ry="9"/>
+  <text class="stext" x="520" y="508">部分领取</text>
+
+  <rect class="state" x="450" y="660" width="140" height="56" rx="9" ry="9"/>
+  <text class="stext" x="520" y="688">已完成</text>
+
+  <!-- start and end nodes -->
+  <circle cx="240" cy="52" r="10" fill="#111111"/>
+  <circle cx="520" cy="810" r="14" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+  <circle cx="520" cy="810" r="6" fill="#111111"/>
+
+  <!-- transitions -->
+  <path class="edge" d="M240,62 L240,115" marker-end="url(#arrow)"/>
+  <text class="label" x="252" y="88">学生暂存订购单(草稿)</text>
+
+  <path class="edge" d="M230,52 L100,52 Q88,52 88,64 L88,316 Q88,328 100,328 L450,328" marker-end="url(#arrow)"/>
+  <text class="label" x="112" y="312">截止前直接提交订购单(UC-07)</text>
+
+  <path class="edge" d="M240,171 C240,238 470,238 490,300" marker-end="url(#arrow)"/>
+  <text class="label" x="252" y="205">学生确认提交[未过截止时间]</text>
+
+  <path class="edge" d="M310,143 L880,143" marker-end="url(#arrow)"/>
+  <text class="label" x="595" y="127" text-anchor="middle">学生撤销草稿(UC-08)</text>
+
+  <path class="edge" d="M590,316 C665,290 665,366 590,340" marker-end="url(#arrow)"/>
+  <text class="label" x="662" y="328">截止前修改订购数量(UC-08)</text>
+
+  <path class="edge" d="M576,301 C700,265 795,215 900,171" marker-end="url(#arrow)"/>
+  <text class="label" x="650" y="206">截止前撤销订购(UC-08，不计入M3汇总)</text>
+
+  <path class="edge" d="M520,356 L520,480" marker-end="url(#arrow)"/>
+  <text class="label" x="506" y="414" text-anchor="end">教材管理员登记部分领书(M4 UC-18)</text>
+
+  <path class="edge" d="M578,351 C835,400 835,638 590,686" marker-end="url(#arrow)"/>
+  <text class="label" x="845" y="520">教材管理员一次性全部领书(M4 UC-18)</text>
+
+  <path class="edge" d="M520,536 L520,660" marker-end="url(#arrow)"/>
+  <text class="label" x="506" y="592" text-anchor="end">剩余教材全部领取完毕(M4 UC-18)</text>
+
+  <path class="edge" d="M450,493 C375,466 375,552 450,524" marker-end="url(#arrow)"/>
+  <text class="label" x="362" y="508" text-anchor="end">退货/换货回滚更新状态(M4 UC-19, H5)</text>
+
+  <path class="edge" d="M590,676 C650,655 650,528 590,512" marker-end="url(#arrow)"/>
+  <text class="label-sm" x="690" y="560" text-anchor="middle">部分退货回滚</text>
+  <text class="label-sm" x="690" y="578" text-anchor="middle">冲减领取数</text>
+  <text class="label-sm" x="690" y="596" text-anchor="middle">(M4 UC-19, H5)</text>
+
+  <path class="edge" d="M520,716 L520,796" marker-end="url(#arrow)"/>
+
+  <path class="edge" d="M1020,143 L1180,143 Q1192,143 1192,155 L1192,798 Q1192,810 1180,810 L534,810" marker-end="url(#arrow)"/>
+</svg>

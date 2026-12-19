@@ -7,11 +7,11 @@
    - 依据指导书附录1-4制作的三份 Word 模板（已填四人姓名）+ 目录与命名规范
 3. 02_SQLServer脚本/
    - M2_建表_4张表.sql（CampusTextbookDB，与马宇轩 M4 外键 100% 对齐，含 H2 汇总视图）
-   - M2_测试_依赖占位与样本数据.sql（3名贯通学生样本 + 3批次测试数据）
+   - M2_测试_依赖占位与样本数据.sql（3名贯通学生样本 + 4批次测试数据（含较早截止批次 KM20262027004））
 4. 03_公共界面模板与M2原型/
    - common.css / common_header.jsp / common_footer.jsp（全组公共头尾与五角色导航）
    - M2_界面原型预览.html（解压后双击浏览器打开，可直接切换截图 UC-06~UC-10）
 5. 04_UC07五层源码与部署说明/
    - UC-07 填写自主订购 完整 Java/JSP 五层源码（JDK 8 + Tomcat 9 + mssql-jdbc）及部署自测说明
-
-公开协作仓库：https://github.com/Linshi7766/campus-textbook-management-system
+6. 05_修订运行证据_20261219/
+   - 2026-12-19 按评审 C（M2）四条修改项修订后的自测输出、编译记录、SQL 实库核验脚本与说明

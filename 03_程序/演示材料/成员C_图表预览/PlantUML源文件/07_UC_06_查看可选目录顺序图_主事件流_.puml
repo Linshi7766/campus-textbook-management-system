@@ -1,0 +1,101 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam dpi 200
+skinparam titleFontSize 19
+skinparam titleFontColor #1F2D3D
+skinparam arrowColor #333333
+skinparam arrowThickness 1.5
+skinparam arrowFontColor #172033
+skinparam arrowFontSize 13
+skinparam sequenceArrowColor #333333
+skinparam sequenceArrowThickness 1.5
+skinparam sequenceArrowFontColor #172033
+skinparam sequenceArrowFontSize 13
+skinparam sequenceLifeLineBorderColor #5B86C8
+skinparam sequenceLifeLineBackgroundColor #FFFFFF
+skinparam sequenceParticipantBackgroundColor #EDF4FF
+skinparam sequenceParticipantBorderColor #5B86C8
+skinparam sequenceParticipantBorderThickness 1.8
+skinparam sequenceParticipantFontColor #172033
+skinparam sequenceParticipantFontSize 13
+skinparam sequenceGroupBackgroundColor #F7FAFF
+skinparam sequenceGroupBorderColor #9DB9E0
+skinparam sequenceGroupHeaderFontColor #172033
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #333333
+skinparam actorFontColor #172033
+skinparam boundaryBackgroundColor #EDF4FF
+skinparam boundaryBorderColor #5B86C8
+skinparam boundaryFontColor #172033
+skinparam controlBackgroundColor #EDF4FF
+skinparam controlBorderColor #5B86C8
+skinparam controlFontColor #172033
+skinparam entityBackgroundColor #EDF4FF
+skinparam entityBorderColor #5B86C8
+skinparam entityFontColor #172033
+skinparam databaseBackgroundColor #EDF4FF
+skinparam databaseBorderColor #5B86C8
+skinparam databaseFontColor #172033
+skinparam participantPadding 16
+skinparam boxPadding 10
+skinparam usecaseBackgroundColor #EDF4FF
+skinparam usecaseBorderColor #5B86C8
+skinparam usecaseBorderThickness 1.8
+skinparam usecaseFontColor #172033
+skinparam usecaseFontSize 13
+skinparam rectangleBackgroundColor #F7FAFF
+skinparam rectangleBorderColor #5B86C8
+skinparam rectangleBorderThickness 1.8
+skinparam rectangleFontColor #172033
+skinparam classBackgroundColor #EDF4FF
+skinparam classBorderColor #5B86C8
+skinparam classBorderThickness 1.8
+skinparam classFontColor #172033
+skinparam classAttributeFontColor #172033
+skinparam classFontSize 13
+skinparam classAttributeFontSize 12
+skinparam classArrowColor #333333
+skinparam classArrowThickness 1.5
+skinparam classAttributeIconSize 0
+skinparam packageBackgroundColor #F7FAFF
+skinparam packageBorderColor #9DB9E0
+skinparam packageFontColor #172033
+skinparam activityBackgroundColor #EDF4FF
+skinparam activityBorderColor #5B86C8
+skinparam activityBorderThickness 1.8
+skinparam activityFontColor #172033
+skinparam activityFontSize 13
+skinparam activityDiamondBackgroundColor #EDF4FF
+skinparam activityDiamondBorderColor #5B86C8
+skinparam activityDiamondFontColor #172033
+skinparam activityStartColor #111111
+skinparam activityEndColor #111111
+skinparam swimlaneTitleBackgroundColor #DCE9FA
+skinparam swimlaneTitleFontColor #172033
+skinparam swimlaneBorderColor #5B86C8
+skinparam swimlaneBorderThickness 1.5
+
+title UC-06 查看可选目录顺序图（主事件流）
+actor 学生 as U
+boundary "catalog_list.jsp" as V
+control "CatalogServlet" as C
+control "OrderServiceImpl" as S
+entity "OrderDAOImpl" as D
+database "SQL Server" as DB
+
+U -> V : 1. 选择学期与关键字点击查询
+V -> C : 2. GET /m2/catalog?semester=...
+C -> S : 3. getPublishedPoolTextbooks(semester, className)
+S -> D : 4. listPublishedPoolTextbooks(semester, className)
+D -> DB : 5. SELECT pool_item JOIN textbook_pool(status=已发布)\nJOIN textbook（单价取 pi.price_snapshot AS price）
+DB --> D : 6. 返回结果集
+D --> S : 7. List<PoolTextbookVO>
+S --> C : 8. 返回可选教材清单
+C --> V : 9. 转发渲染列表（单价/限购/截止时间）
+V --> U : 10. 展示已发布可选目录
+@enduml

@@ -1,0 +1,5 @@
+成员C M2 修订版 主源码编译记录
+命令：javac --release 8 -Xlint:-options -encoding UTF-8 -cp "<tomcat9>/lib/servlet-api.jar;<mssql-jdbc-12.4.2.jre8.jar>" -d classes <M2 全部 12 个 java 源文件>
+编译器：Temurin JDK 21.0.11（javac 21.0.11）
+结果：退出码 0，0 error，0 warning，生成 11 个 class（含内部类）
+编译时间：2026-12-19

@@ -1,0 +1,102 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam dpi 200
+skinparam titleFontSize 19
+skinparam titleFontColor #1F2D3D
+skinparam arrowColor #333333
+skinparam arrowThickness 1.5
+skinparam arrowFontColor #172033
+skinparam arrowFontSize 13
+skinparam sequenceArrowColor #333333
+skinparam sequenceArrowThickness 1.5
+skinparam sequenceArrowFontColor #172033
+skinparam sequenceArrowFontSize 13
+skinparam sequenceLifeLineBorderColor #5B86C8
+skinparam sequenceLifeLineBackgroundColor #FFFFFF
+skinparam sequenceParticipantBackgroundColor #EDF4FF
+skinparam sequenceParticipantBorderColor #5B86C8
+skinparam sequenceParticipantBorderThickness 1.8
+skinparam sequenceParticipantFontColor #172033
+skinparam sequenceParticipantFontSize 13
+skinparam sequenceGroupBackgroundColor #F7FAFF
+skinparam sequenceGroupBorderColor #9DB9E0
+skinparam sequenceGroupHeaderFontColor #172033
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #333333
+skinparam actorFontColor #172033
+skinparam boundaryBackgroundColor #EDF4FF
+skinparam boundaryBorderColor #5B86C8
+skinparam boundaryFontColor #172033
+skinparam controlBackgroundColor #EDF4FF
+skinparam controlBorderColor #5B86C8
+skinparam controlFontColor #172033
+skinparam entityBackgroundColor #EDF4FF
+skinparam entityBorderColor #5B86C8
+skinparam entityFontColor #172033
+skinparam databaseBackgroundColor #EDF4FF
+skinparam databaseBorderColor #5B86C8
+skinparam databaseFontColor #172033
+skinparam participantPadding 16
+skinparam boxPadding 10
+skinparam usecaseBackgroundColor #EDF4FF
+skinparam usecaseBorderColor #5B86C8
+skinparam usecaseBorderThickness 1.8
+skinparam usecaseFontColor #172033
+skinparam usecaseFontSize 13
+skinparam rectangleBackgroundColor #F7FAFF
+skinparam rectangleBorderColor #5B86C8
+skinparam rectangleBorderThickness 1.8
+skinparam rectangleFontColor #172033
+skinparam classBackgroundColor #EDF4FF
+skinparam classBorderColor #5B86C8
+skinparam classBorderThickness 1.8
+skinparam classFontColor #172033
+skinparam classAttributeFontColor #172033
+skinparam classFontSize 13
+skinparam classAttributeFontSize 12
+skinparam classArrowColor #333333
+skinparam classArrowThickness 1.5
+skinparam classAttributeIconSize 0
+skinparam packageBackgroundColor #F7FAFF
+skinparam packageBorderColor #9DB9E0
+skinparam packageFontColor #172033
+skinparam activityBackgroundColor #EDF4FF
+skinparam activityBorderColor #5B86C8
+skinparam activityBorderThickness 1.8
+skinparam activityFontColor #172033
+skinparam activityFontSize 13
+skinparam activityDiamondBackgroundColor #EDF4FF
+skinparam activityDiamondBorderColor #5B86C8
+skinparam activityDiamondFontColor #172033
+skinparam activityStartColor #111111
+skinparam activityEndColor #111111
+skinparam swimlaneTitleBackgroundColor #DCE9FA
+skinparam swimlaneTitleFontColor #172033
+skinparam swimlaneBorderColor #5B86C8
+skinparam swimlaneBorderThickness 1.5
+
+title UC-09 提交退换申请顺序图（主事件流）
+actor 学生 as U
+boundary "return_apply.jsp" as V
+control "ReturnApplyServlet" as C
+control "ReturnApplyService" as S
+entity "ReturnDAO" as D
+database "SQL Server" as DB
+
+U -> V : 1. 选择已领取记录、退换类型、数量与原因并提交
+V -> C : 2. POST /m2/returnApply
+C -> S : 3. createReturnRequest(studentId, pickupId, type,\nqty, reason)
+S -> D : 4. 查询 pickup_record 校验归属、已领数量与退换期限
+D -> DB : 5. SELECT dbo.pickup_record WHERE pickup_id=?
+S -> D : 6. 生成 TH 单号并 INSERT dbo.return_request (status=\n待处理)
+D -> DB : 7. INSERT INTO dbo.return_request
+DB --> D : 8. 返回 return_id
+S --> C : 9. 返回退换单号 TH...
+C --> V : 10. 转发显示绿色成功提示
+V --> U : 11. 展示退换单号（等待 M4 UC-19 审核处理）
+@enduml

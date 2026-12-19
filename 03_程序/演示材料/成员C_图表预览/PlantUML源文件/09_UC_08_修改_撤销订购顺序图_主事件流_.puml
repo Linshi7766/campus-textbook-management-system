@@ -1,0 +1,103 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam dpi 200
+skinparam titleFontSize 19
+skinparam titleFontColor #1F2D3D
+skinparam arrowColor #333333
+skinparam arrowThickness 1.5
+skinparam arrowFontColor #172033
+skinparam arrowFontSize 13
+skinparam sequenceArrowColor #333333
+skinparam sequenceArrowThickness 1.5
+skinparam sequenceArrowFontColor #172033
+skinparam sequenceArrowFontSize 13
+skinparam sequenceLifeLineBorderColor #5B86C8
+skinparam sequenceLifeLineBackgroundColor #FFFFFF
+skinparam sequenceParticipantBackgroundColor #EDF4FF
+skinparam sequenceParticipantBorderColor #5B86C8
+skinparam sequenceParticipantBorderThickness 1.8
+skinparam sequenceParticipantFontColor #172033
+skinparam sequenceParticipantFontSize 13
+skinparam sequenceGroupBackgroundColor #F7FAFF
+skinparam sequenceGroupBorderColor #9DB9E0
+skinparam sequenceGroupHeaderFontColor #172033
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #333333
+skinparam actorFontColor #172033
+skinparam boundaryBackgroundColor #EDF4FF
+skinparam boundaryBorderColor #5B86C8
+skinparam boundaryFontColor #172033
+skinparam controlBackgroundColor #EDF4FF
+skinparam controlBorderColor #5B86C8
+skinparam controlFontColor #172033
+skinparam entityBackgroundColor #EDF4FF
+skinparam entityBorderColor #5B86C8
+skinparam entityFontColor #172033
+skinparam databaseBackgroundColor #EDF4FF
+skinparam databaseBorderColor #5B86C8
+skinparam databaseFontColor #172033
+skinparam participantPadding 16
+skinparam boxPadding 10
+skinparam usecaseBackgroundColor #EDF4FF
+skinparam usecaseBorderColor #5B86C8
+skinparam usecaseBorderThickness 1.8
+skinparam usecaseFontColor #172033
+skinparam usecaseFontSize 13
+skinparam rectangleBackgroundColor #F7FAFF
+skinparam rectangleBorderColor #5B86C8
+skinparam rectangleBorderThickness 1.8
+skinparam rectangleFontColor #172033
+skinparam classBackgroundColor #EDF4FF
+skinparam classBorderColor #5B86C8
+skinparam classBorderThickness 1.8
+skinparam classFontColor #172033
+skinparam classAttributeFontColor #172033
+skinparam classFontSize 13
+skinparam classAttributeFontSize 12
+skinparam classArrowColor #333333
+skinparam classArrowThickness 1.5
+skinparam classAttributeIconSize 0
+skinparam packageBackgroundColor #F7FAFF
+skinparam packageBorderColor #9DB9E0
+skinparam packageFontColor #172033
+skinparam activityBackgroundColor #EDF4FF
+skinparam activityBorderColor #5B86C8
+skinparam activityBorderThickness 1.8
+skinparam activityFontColor #172033
+skinparam activityFontSize 13
+skinparam activityDiamondBackgroundColor #EDF4FF
+skinparam activityDiamondBorderColor #5B86C8
+skinparam activityDiamondFontColor #172033
+skinparam activityStartColor #111111
+skinparam activityEndColor #111111
+skinparam swimlaneTitleBackgroundColor #DCE9FA
+skinparam swimlaneTitleFontColor #172033
+skinparam swimlaneBorderColor #5B86C8
+skinparam swimlaneBorderThickness 1.5
+
+title UC-08 修改/撤销订购顺序图（主事件流）
+actor 学生 as U
+boundary "order_edit.jsp" as V
+control "OrderServlet" as C
+control "OrderServiceImpl" as S
+entity "OrderDAOImpl" as D
+database "SQL Server" as DB
+
+U -> V : 1. 提交修改数量或撤销订购请求
+V -> C : 2. POST /m2/order?action=update|cancel
+C -> S : 3. updateOrCancelOrder(orderId, studentId,\nnewQty/cancelReason)
+S -> D : 4. 查询订购单状态与明细截止时间
+D -> DB : 5. SELECT student_order & order_item
+S -> S : 6. 按明细截止时间校验未过截止时间且状态允许变更
+S -> D : 7. 事务内 UPDATE order_item & student_order
+D -> DB : 8. UPDATE dbo.order_item / dbo.student_order
+DB --> D : 9. 更新成功
+S --> C : 10. 返回成功结果
+C --> V : 11. 转发并显示绿色成功提示
+V --> U : 12. 展示最新订购单状态
+@enduml

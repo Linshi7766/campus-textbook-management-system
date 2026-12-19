@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640">
+  <rect width="1180" height="640" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1,1 L11,6 L1,11 z" fill="#333333"/>
+    </marker>
+    <marker id="openarrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1.5,1.5 L10.5,6 L1.5,10.5" fill="none" stroke="#333333" stroke-width="1.6"/>
+    </marker>
+    <style>
+      .title { font-family: "Microsoft YaHei", "SimHei", sans-serif; font-size: 21px; font-weight: 700; fill: #1F2D3D; text-anchor: middle; }
+      .uc { fill: #EDF4FF; stroke: #5B86C8; stroke-width: 2; }
+      .uctext { font-family: "Microsoft YaHei", "SimHei", sans-serif; font-size: 15px; fill: #172033; text-anchor: middle; dominant-baseline: central; }
+      .boxtitle { font-family: "Microsoft YaHei", "SimHei", sans-serif; font-size: 15px; font-weight: 700; fill: #172033; text-anchor: middle; }
+      .actortext { font-family: "Microsoft YaHei", "SimHei", sans-serif; font-size: 15px; fill: #172033; text-anchor: middle; }
+      .edge { fill: none; stroke: #333333; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+      .dep { fill: none; stroke: #333333; stroke-width: 1.6; stroke-dasharray: 6 5; stroke-linejoin: round; }
+      .label { font-family: "Microsoft YaHei", "SimHei", sans-serif; font-size: 14px; fill: #1f2937; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <text x="590" y="33" class="title">M2 学生订购售后子用例图（成员C：UC-06～UC-10）</text>
+
+  <!-- system boundary -->
+  <rect x="270" y="68" width="670" height="540" rx="6" ry="6" fill="#F7FAFF" stroke="#5B86C8" stroke-width="1.8"/>
+  <text x="605" y="94" class="boxtitle">M2 学生订购售后模块</text>
+
+  <!-- use cases -->
+  <ellipse class="uc" cx="485" cy="145" rx="115" ry="28"/>
+  <text class="uctext" x="485" y="145">UC-06 查看可选目录</text>
+
+  <ellipse class="uc" cx="485" cy="235" rx="115" ry="28"/>
+  <text class="uctext" x="485" y="235">UC-07 填写自主订购</text>
+
+  <ellipse class="uc" cx="485" cy="325" rx="115" ry="28"/>
+  <text class="uctext" x="485" y="325">UC-08 修改/撤销订购</text>
+
+  <ellipse class="uc" cx="485" cy="415" rx="115" ry="28"/>
+  <text class="uctext" x="485" y="415">UC-09 提交退换申请</text>
+
+  <ellipse class="uc" cx="485" cy="505" rx="115" ry="28"/>
+  <text class="uctext" x="485" y="505">UC-10 查询订购记录</text>
+
+  <!-- student actor -->
+  <g stroke="#333333" stroke-width="1.8" fill="none" stroke-linecap="round">
+    <circle cx="120" cy="292" r="11" fill="#ffffff"/>
+    <line x1="120" y1="303" x2="120" y2="350"/>
+    <line x1="100" y1="317" x2="140" y2="317"/>
+    <line x1="120" y1="350" x2="103" y2="378"/>
+    <line x1="120" y1="350" x2="137" y2="378"/>
+  </g>
+  <text class="actortext" x="120" y="402">学生</text>
+
+  <!-- admin actor -->
+  <g stroke="#333333" stroke-width="1.8" fill="none" stroke-linecap="round">
+    <circle cx="1070" cy="292" r="11" fill="#ffffff"/>
+    <line x1="1070" y1="303" x2="1070" y2="350"/>
+    <line x1="1050" y1="317" x2="1090" y2="317"/>
+    <line x1="1070" y1="350" x2="1053" y2="378"/>
+    <line x1="1070" y1="350" x2="1087" y2="378"/>
+  </g>
+  <text class="actortext" x="1070" y="402">教材管理员</text>
+
+  <!-- student associations -->
+  <path class="edge" d="M143,318 L370,145" marker-end="url(#arrow)"/>
+  <path class="edge" d="M143,318 L370,235" marker-end="url(#arrow)"/>
+  <path class="edge" d="M143,318 L370,325" marker-end="url(#arrow)"/>
+  <path class="edge" d="M143,318 L370,415" marker-end="url(#arrow)"/>
+  <path class="edge" d="M143,318 L370,505" marker-end="url(#arrow)"/>
+
+  <!-- admin dependencies -->
+  <path class="dep" d="M1043,302 L600,145" marker-end="url(#openarrow)"/>
+  <text class="label" x="840" y="198" text-anchor="middle">协助查询/发布池(H1)</text>
+
+  <path class="dep" d="M1043,322 L600,415" marker-end="url(#openarrow)"/>
+  <text class="label" x="812" y="347" text-anchor="middle">接收待处理TH单(交M4)</text>
+
+  <!-- include / extend -->
+  <path class="dep" d="M485,207 L485,175" marker-end="url(#openarrow)"/>
+  <text class="label" x="500" y="194">«include» 浏览已发布目录</text>
+
+  <path class="dep" d="M600,325 C810,340 810,490 600,505" marker-end="url(#openarrow)"/>
+  <text class="label" x="782" y="398">«extend»</text>
+  <text class="label" x="782" y="418">从记录进入修改/撤销</text>
+
+  <path class="dep" d="M485,443 L485,475" marker-end="url(#openarrow)"/>
+  <text class="label" x="500" y="462">«extend» 从已领取记录发起退换</text>
+</svg>

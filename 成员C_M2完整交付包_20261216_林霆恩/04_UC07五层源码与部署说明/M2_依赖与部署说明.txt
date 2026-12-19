@@ -1,37 +1,93 @@
-成员C（林霆恩 · M2 学生订购售后）UC-07 代码运行依赖与部署说明
-====================================================================
-一、技术路线与跨模块对齐说明
-  1) 数据库：Microsoft SQL Server 2012+，库名 CampusTextbookDB，排序规则 Chinese_PRC_CI_AS
-     与成员D（马宇轩）M4_建表_8张表.sql 100% 兼容：
-     - dbo.student 主键 student_id NVARCHAR(32)
-     - dbo.order_item 主键 order_item_id BIGINT IDENTITY(1,1)
-     - 时间统一 DATETIME，金额 DECIMAL(10,2)，中文列 NVARCHAR
-  2) 应用层：JDK 8 + Tomcat 9 + JSP + Servlet + JavaBean + DAO + mssql-jdbc
-  3) 公共界面：order_add.jsp 引入公共头尾（将 02_设计/界面规范与原型/ 下 common_header.jsp、
-     common_footer.jsp 放入 web/common/，common.css 放入 web/css/）
+M2 学生订购售后（UC-07 填写自主订购）依赖与部署说明
+成员C：林霆恩      修订日期：2026-12-19（按组内评审 C/M2 四条修改项修订）
 
-二、依赖 JAR（放入 WEB-INF/lib，与成员D保持同一套依赖）
-  mssql-jdbc-12.4.2.jre8.jar      SQL Server JDBC 驱动
-  jstl.jar + standard.jar         JSP 标准标签库
-  servlet-api.jar / jsp-api.jar   Tomcat 9 已自带，无需重复放入
+一、本次修订对照（评审清单 → 代码/数据库落点）
+----------------------------------------------------------------------------
+1. UC-07 学生身份只从登录会话读取
+   - OrderServlet.java：删除原 resolveStudentId()（请求参数优先 + 无会话回退 S003）；
+     改为 requireLoginStudent()：只读 Session 属性 loginUser（与成员B公共骨架 SessionKeys.LOGIN_USER 一致），
+     校验角色 =「学生」，再用 SysUser.userId → dbo.student.user_id 映射到学生档案（学号）。
+     未登录 → 302 重定向 /login；非学生角色或账号未关联学生档案 → 403，无任何固定学号回退。
+   - OrderDAO/OrderService/OrderServiceImpl：新增 findStudentByUserId / getStudentByUserId。
+   - order_add.jsp：删除隐藏域 studentId，页面只显示 ${student.studentId}/${student.studentName}。
+   - 注意：部署时须随成员B公共骨架一起部署（或由公共登录写入同名Session属性 loginUser）；
+     独立自测前先登录 student01，并把该账号的 user_id 回写到学生档案，例如：
+       UPDATE dbo.student
+          SET user_id = (SELECT TOP 1 user_id FROM dbo.sys_user WHERE account = N'student01')
+        WHERE student_id = N'S003' AND user_id IS NULL;
+     （公共用户表最终表名/字段名以成员B统一后的 sys_user 为准。）
+     不再使用浏览器直接访问 ?studentId=S003 的自测方式。
 
-三、数据库初始化顺序
-  1) 独立自测：先执行 02_设计/数据库SQL/M2_建表_4张表.sql
-               再执行 03_程序/测试数据与自测/M2_测试_依赖占位与样本数据.sql
-  2) 全组联调：按 A(M1) → B(公共sys_user/M3) → C(M2_建表_4张表.sql) → D(M4_建表_8张表.sql) 顺序执行
+2. 多科目池订单截止时间
+   - 数据库：dbo.order_item 新增 deadline_time DATETIME NULL（该明细所属科目池批次的截止时间快照）；
+             dbo.student_order.deadline_time 保留，语义改为「本单所选明细中最早的截止时间」。
+   - OrderServiceImpl.submitSelfOrder()：逐明细保存 item.setDeadlineTime(poolVO.getOrderDeadline())；
+     订单级 earliestDeadline 取所有明细截止时间的最小值，不再被最后一条明细覆盖。
+   - StudentOrder.isValidForSummary()：按明细逐项判定（明细 deadline 优先，缺失时回退订单级）。
+   - 视图 vw_valid_student_orders：改为 (ISNULL(oi.deadline_time, so.deadline_time) IS NULL
+     OR so.submit_time <= ISNULL(oi.deadline_time, so.deadline_time))，并输出 item_deadline_time。
+   - 测试数据新增批次 KM20262027004（已发布，截止 2026-12-31，早于批次1的 2027-01-31）用于验证多批次截止。
 
-四、Servlet 注册（OrderServlet 已使用 @WebServlet("/m2/order")，也可用 web.xml 注册）
-  访问地址：http://localhost:8080/<项目上下文>/m2/order?studentId=S003&semester=2026-2027-1
+3. 并发安全的订购单号
+   - 数据库新增 dbo.doc_no_seq(doc_type, semester, current_no, updated_at) 流水号表（PK: doc_type+semester）。
+   - OrderDAOImpl.generateNextOrderId()：原 SELECT COUNT(1) ... +1 已删除；
+     改为事务内 MERGE dbo.doc_no_seq WITH (HOLDLOCK) ... OUTPUT inserted.current_no：
+       命中 → current_no + 1；未命中 → 按既有 student_order 最大流水号 + 1 初始化；
+       HOLDLOCK 持有键范围锁至事务提交，同学期并发提交串行取号，不会重号。
+     （建表脚本同时修复了原 DROP class_info 被外键阻塞的问题：按 order_item→student_order→student→class_info 逆序清理。）
 
-五、UC-07 自测用例（主事件流 + 3 条备选事件流）
-  主事件流：学生 S003 勾选 KM20262027001 中 JC003（1册，48.50元）提交 → 绿色提示生成 SG20262027004
-  备选1（重复订购）：学生 S001 再次勾选 JC001 提交 → 红色提示“在 2026-2027-1 学期已存在有效订购，禁止重复订购”
-  备选2（非已发布科目池）：提交 KM20262027002（未发布）下的 JC004 → 红色提示“不在本学期已发布科目池中，禁止订购”
-  备选3（订购已截止）：将批次 order_deadline 改为过去时间后提交 → 红色提示“订购已截止，无法提交订购”
+4. H1 价格口径与数据库字段
+   - 评审 P0 冻结 H1：M1 发布科目池时保存的单价快照作为 M2 下单价格依据。
+   - OrderDAOImpl 两处查询（listPublishedPoolTextbooks / findPoolItemById）：
+     原 JOIN textbook 取 t.price（档案当前价）→ 改为取 pi.price_snapshot AS price。
+   - 占位 pool_item 测试表同步新增 price_snapshot DECIMAL(10,2) NOT NULL（并回填旧数据），
+     样本插入补充快照单价：JC001=45.00、JC002=52.00、JC003=48.50、JC004=39.00。
+   - 字段类型：pool_item_id/order_item_id BIGINT、textbook_id/class_id NVARCHAR(32)、semester NVARCHAR(16)
+     已与评审 P0 一致；student.user_id BIGINT 待成员B将公共用户表主键统一为 BIGINT 后联调生效。
+   - 【待成员A交付M1表结构后确认】快照字段名暂按 pool_item.price_snapshot 约定；
+     若A最终字段名不同，仅需改 OrderDAOImpl 两处 SQL 与占位建表脚本里的列名，Java 代码无需改动。
+   - 公共表 sys_user 仍只做 IF OBJECT_ID 条件外键，本脚本不创建/不删除（符合 P0）。
 
-六、包结构
-  com.textbook.m2.entity      Clazz / Student / StudentOrder / OrderItem / PoolTextbookVO
-  com.textbook.m2.dao         DBUtil / OrderDAO / OrderDAOImpl
-  com.textbook.m2.service     OrderService / OrderServiceImpl
-  com.textbook.m2.controller  OrderServlet
-  web/m2/order_add.jsp        UC-07 界面
+二、部署前置与环境
+----------------------------------------------------------------------------
+- JDK：8（Tomcat 9 + javax.servlet 4.0，与当前源码 import javax.servlet.* 匹配；技术栈仍待全组最终拍板）
+- 容器：Tomcat 9（本机 H:\Tools\apache-tomcat-9.0.75）
+- 驱动：mssql-jdbc-12.4.2.jre8.jar（公共骨架 zip 里的 9.4.1 为 Tomcat 11 路线版本，注意按全组统一）
+- 数据库：Microsoft SQL Server 2012+，库名 CampusTextbookDB，SQL Server 身份认证（sa）
+
+三、部署步骤
+----------------------------------------------------------------------------
+1) SSMS 依次执行：
+   ① 02_设计\数据库SQL\M2_建表_4张表.sql            （建库 + 4张表 + doc_no_seq + 索引 + H2视图）
+   ② 03_程序\测试数据与自测\M2_测试_依赖占位与样本数据.sql （占位表 + 样本数据；须在同一库执行）
+2) 将 03_程序\源码\m2\src 放入公共骨架工程源码目录，web\m2\order_add.jsp 放入公共 web/m2/ 目录；
+   按公共骨架的 DBUtil / 数据源配置修改 DBUtil.java 连接信息（或统一只保留一份 DBUtil）。
+3) 与成员B公共骨架一起打包部署，启动 Tomcat 9，浏览器访问 http://localhost:8080/<应用>/login 用 student01 登录。
+4) 进入 UC-07 填写自主订购 /m2/order，勾选教材填数量提交。
+
+四、自测清单（修订后预期）
+----------------------------------------------------------------------------
+A. 身份（修改项1）
+   - 未登录直接访问 /m2/order 或带 ?studentId=S001 → 302 到 /login，不会以任何人身份下单；
+   - 教师账号登录访问 /m2/order → 403；学生账号未映射学生档案 → 403；
+   - student01 登录（映射到 S003）→ 正常进入表单，页面显示 S003 信息。
+B. 多批次订单（修改项2）
+   - 同时勾选 JC003（批次1，限1册，截止2027-01-31）与 JC004（批次4，限2册，截止2026-12-31）提交：
+     订单 deadline_time=2026-12-31 23:59:59；明细 oi(JC003).deadline_time=2027-01-31，
+     oi(JC004).deadline_time=2026-12-31；不等于简单取最后一条。
+C. 单号（修改项3）
+   - 新库样本下首次提交 → SG20262027004；连续提交/并发提交不出现重复 order_id（主键冲突不再由 COUNT 造成）。
+D. H1 价格（修改项4）
+   - 把 textbook.JC001 的 price 改值后下单（或改变占位档案价），下单 unit_price 仍为 pool_item.price_snapshot=45.00。
+E. 异常流仍有效：重复有效订购、未发布池、已截止批次、超限购、非在读学生。
+
+五、已完成的运行证据（2026-12-19）
+----------------------------------------------------------------------------
+目录 03_程序\演示材料\成员C_修订运行证据_20261219\
+  - M2_LogicSelfTest.java / selftest_output.txt / selftest_compile.log：
+    不依赖数据库的逻辑自测 12/12 PASS（身份会话、多批次截止、静态源码核查）；
+  - M2_修订核验.sql：SQL Server 侧核验脚本（结构、H1快照、H2明细级判定、流水号取号，均在事务内验证并回滚）；
+  - README.md：证据说明与复现命令。
+主源码已用 javac --release 8 + Tomcat9 servlet-api + mssql-jdbc 全量编译通过（见 compile_main_output.txt）。
+说明：编写此证据时本机 MSSQLSERVER 服务为停止状态且当前会话无管理员权限，SQL Server 实库执行尚未完成；
+      请以管理员身份启动服务后执行 M2_修订核验.sql，或在装有 SQL Server 的演示机执行并补截图/输出。

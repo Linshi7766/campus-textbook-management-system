@@ -37,12 +37,35 @@ public class StudentOrder {
         this.totalAmount = amtSum.setScale(2, RoundingMode.HALF_UP);
     }
 
-    /** 校验是否处于有效订购口径（H2：未取消且在截止时间前） */
+    /**
+     * 校验是否处于有效订购口径（H2：未取消且在截止时间前）。
+     * 多科目池订单逐条明细判定：优先取明细自身所属批次的截止时间快照 deadlineTime，
+     * 明细未快照时回退到订单级 deadlineTime（订单级保存所选明细中最早的截止时间）。
+     */
     public boolean isValidForSummary() {
         if ("已取消".equals(this.status)) {
             return false;
         }
-        return deadlineTime == null || submitTime == null || !submitTime.after(deadlineTime);
+        if (submitTime == null) {
+            return true;
+        }
+        if (items != null && !items.isEmpty()) {
+            boolean hasActiveItem = false;
+            for (OrderItem item : items) {
+                if (item == null || "已取消".equals(item.getStatus())) {
+                    continue;
+                }
+                hasActiveItem = true;
+                Date itemDeadline = item.getDeadlineTime() != null ? item.getDeadlineTime() : this.deadlineTime;
+                if (itemDeadline != null && submitTime.after(itemDeadline)) {
+                    return false;
+                }
+            }
+            if (hasActiveItem) {
+                return true;
+            }
+        }
+        return deadlineTime == null || !submitTime.after(deadlineTime);
     }
 
     public String getOrderId() { return orderId; }

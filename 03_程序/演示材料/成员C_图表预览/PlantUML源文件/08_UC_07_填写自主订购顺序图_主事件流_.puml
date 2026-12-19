@@ -1,0 +1,117 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam dpi 200
+skinparam titleFontSize 19
+skinparam titleFontColor #1F2D3D
+skinparam arrowColor #333333
+skinparam arrowThickness 1.5
+skinparam arrowFontColor #172033
+skinparam arrowFontSize 13
+skinparam sequenceArrowColor #333333
+skinparam sequenceArrowThickness 1.5
+skinparam sequenceArrowFontColor #172033
+skinparam sequenceArrowFontSize 13
+skinparam sequenceLifeLineBorderColor #5B86C8
+skinparam sequenceLifeLineBackgroundColor #FFFFFF
+skinparam sequenceParticipantBackgroundColor #EDF4FF
+skinparam sequenceParticipantBorderColor #5B86C8
+skinparam sequenceParticipantBorderThickness 1.8
+skinparam sequenceParticipantFontColor #172033
+skinparam sequenceParticipantFontSize 13
+skinparam sequenceGroupBackgroundColor #F7FAFF
+skinparam sequenceGroupBorderColor #9DB9E0
+skinparam sequenceGroupHeaderFontColor #172033
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #333333
+skinparam actorFontColor #172033
+skinparam boundaryBackgroundColor #EDF4FF
+skinparam boundaryBorderColor #5B86C8
+skinparam boundaryFontColor #172033
+skinparam controlBackgroundColor #EDF4FF
+skinparam controlBorderColor #5B86C8
+skinparam controlFontColor #172033
+skinparam entityBackgroundColor #EDF4FF
+skinparam entityBorderColor #5B86C8
+skinparam entityFontColor #172033
+skinparam databaseBackgroundColor #EDF4FF
+skinparam databaseBorderColor #5B86C8
+skinparam databaseFontColor #172033
+skinparam participantPadding 16
+skinparam boxPadding 10
+skinparam usecaseBackgroundColor #EDF4FF
+skinparam usecaseBorderColor #5B86C8
+skinparam usecaseBorderThickness 1.8
+skinparam usecaseFontColor #172033
+skinparam usecaseFontSize 13
+skinparam rectangleBackgroundColor #F7FAFF
+skinparam rectangleBorderColor #5B86C8
+skinparam rectangleBorderThickness 1.8
+skinparam rectangleFontColor #172033
+skinparam classBackgroundColor #EDF4FF
+skinparam classBorderColor #5B86C8
+skinparam classBorderThickness 1.8
+skinparam classFontColor #172033
+skinparam classAttributeFontColor #172033
+skinparam classFontSize 13
+skinparam classAttributeFontSize 12
+skinparam classArrowColor #333333
+skinparam classArrowThickness 1.5
+skinparam classAttributeIconSize 0
+skinparam packageBackgroundColor #F7FAFF
+skinparam packageBorderColor #9DB9E0
+skinparam packageFontColor #172033
+skinparam activityBackgroundColor #EDF4FF
+skinparam activityBorderColor #5B86C8
+skinparam activityBorderThickness 1.8
+skinparam activityFontColor #172033
+skinparam activityFontSize 13
+skinparam activityDiamondBackgroundColor #EDF4FF
+skinparam activityDiamondBorderColor #5B86C8
+skinparam activityDiamondFontColor #172033
+skinparam activityStartColor #111111
+skinparam activityEndColor #111111
+skinparam swimlaneTitleBackgroundColor #DCE9FA
+skinparam swimlaneTitleFontColor #172033
+skinparam swimlaneBorderColor #5B86C8
+skinparam swimlaneBorderThickness 1.5
+
+title UC-07 填写自主订购顺序图（主事件流）
+actor 学生 as U
+boundary "order_add.jsp" as V
+control "OrderServlet" as C
+control "OrderServiceImpl" as S
+entity "StudentOrder/OrderItem" as E
+entity "OrderDAOImpl" as D
+database "SQL Server" as DB
+
+U -> V : 1. 勾选教材、输入数量并点击提交
+V -> C : 2. POST /m2/order (poolItemId[], qty_*, remark)
+C -> C : 3. 读取 Session loginUser 并校验角色=学生\n（未登录跳转 /login，无 S003 回退）
+C -> S : 4. getStudentByUserId(userId) 映射当前学生档案
+S -> D : 5. findStudentByUserId(userId)
+D -> DB : 6. SELECT dbo.student WHERE user_id=?
+C -> S : 7. submitSelfOrder(studentId, semester,\npoolItemQtyMap, remark)
+S -> D : 8. findStudentById(studentId) 校验在读状态
+S -> DB : 9. 开启事务 setAutoCommit(false)
+loop 逐项校验所选教材
+  S -> D : 10. findPoolItemById(conn, poolItemId)
+  D -> DB : 11. 查询科目池状态、截止时间、限购上限与发布单价快照
+  S -> D : 12. existsActiveOrderForTextbook(conn, studentId,\nsemester, textbookId)
+  D -> DB : 13. 校验无重复有效订购
+end
+S -> D : 14. generateNextOrderId(conn, semester)\n通过 doc_no_seq 事务内加锁取号
+S -> E : 15. 构造 StudentOrder/OrderItem（逐明细保存\ndeadlineTime）并 recalculateTotals()
+S -> D : 16. insertStudentOrder(conn, order)
+D -> DB : 17. INSERT INTO dbo.student_order
+S -> D : 18. insertOrderItem(conn, item)
+D -> DB : 19. INSERT INTO dbo.order_item（回填 order_item_id）
+S -> DB : 20. commit() 提交事务
+S --> C : 21. 返回已保存 StudentOrder
+C --> V : 22. 设置绿色 successMsg 并转发
+V --> U : 23. 展示订购成功单号、总册数与总金额
+@enduml

@@ -2,6 +2,7 @@ package com.textbook.m2.entity;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Date;
 
 /**
  * 订购明细核心实体类（对应 dbo.order_item，主键 order_item_id 被 M4 外键引用，设计说明书第4章核心类）
@@ -16,6 +17,8 @@ public class OrderItem {
     private String semester;
     private int qty;
     private BigDecimal unitPrice;
+    /** 该明细所属科目池批次的订购截止时间快照（多科目池订单按明细逐项判定 H2 有效性） */
+    private Date deadlineTime;
     private int pickedQty;
     private String status;
     private String remark;
@@ -56,6 +59,9 @@ public class OrderItem {
 
     public BigDecimal getUnitPrice() { return unitPrice; }
     public void setUnitPrice(BigDecimal unitPrice) { this.unitPrice = unitPrice; }
+
+    public Date getDeadlineTime() { return deadlineTime; }
+    public void setDeadlineTime(Date deadlineTime) { this.deadlineTime = deadlineTime; }
 
     public int getPickedQty() { return pickedQty; }
     public void setPickedQty(int pickedQty) { this.pickedQty = pickedQty; }

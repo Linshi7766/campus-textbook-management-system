@@ -1,0 +1,18 @@
+===== M2(成员C) 2026-12-19 修订逻辑自测 =====
+[PASS] ①-a 无会话带 ?studentId=S001 被忽略并重定向登录页
+    redirect=/demo/login, errorCode=0
+[PASS] ①-b 非学生角色(任课教师)返回 403
+    redirect=null, errorCode=403
+[PASS] ①-c doGet 无 loginUser 时重定向登录页，无 S003 回退
+    redirect=/demo/login, errorCode=0
+[PASS] ②-a 多批次明细各自快照截止时间，订单级最早=2026-12-31，判定有效
+[PASS] ②-b 任一未取消明细超出所属批次截止时间 → isValidForSummary()=false
+[PASS] ②-c 已取消订单 isValidForSummary()=false
+[PASS] ②-d 明细无快照时回退订单级 deadline 判定非法
+[PASS] ③-a OrderServlet 不再读取请求参数 studentId / 不再回退 S003
+[PASS] ③-b OrderServlet 从 loginUser 会话取身份并校验学生角色
+[PASS] ③-c order_add.jsp 不再含隐藏 studentId / S003
+[PASS] ③-d 取号改为 doc_no_seq + HOLDLOCK 的 MERGE，不再用 COUNT(1) 生成单号
+[PASS] ③-e H1 单价改取 pool_item.price_snapshot
+-----------------------------------------
+PASS=12  FAIL=0

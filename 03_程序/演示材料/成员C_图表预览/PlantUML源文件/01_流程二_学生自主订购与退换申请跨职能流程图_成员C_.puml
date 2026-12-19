@@ -1,0 +1,129 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam dpi 200
+skinparam titleFontSize 19
+skinparam titleFontColor #1F2D3D
+skinparam arrowColor #333333
+skinparam arrowThickness 1.5
+skinparam arrowFontColor #172033
+skinparam arrowFontSize 13
+skinparam sequenceArrowColor #333333
+skinparam sequenceArrowThickness 1.5
+skinparam sequenceArrowFontColor #172033
+skinparam sequenceArrowFontSize 13
+skinparam sequenceLifeLineBorderColor #5B86C8
+skinparam sequenceLifeLineBackgroundColor #FFFFFF
+skinparam sequenceParticipantBackgroundColor #EDF4FF
+skinparam sequenceParticipantBorderColor #5B86C8
+skinparam sequenceParticipantBorderThickness 1.8
+skinparam sequenceParticipantFontColor #172033
+skinparam sequenceParticipantFontSize 13
+skinparam sequenceGroupBackgroundColor #F7FAFF
+skinparam sequenceGroupBorderColor #9DB9E0
+skinparam sequenceGroupHeaderFontColor #172033
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #333333
+skinparam actorFontColor #172033
+skinparam boundaryBackgroundColor #EDF4FF
+skinparam boundaryBorderColor #5B86C8
+skinparam boundaryFontColor #172033
+skinparam controlBackgroundColor #EDF4FF
+skinparam controlBorderColor #5B86C8
+skinparam controlFontColor #172033
+skinparam entityBackgroundColor #EDF4FF
+skinparam entityBorderColor #5B86C8
+skinparam entityFontColor #172033
+skinparam databaseBackgroundColor #EDF4FF
+skinparam databaseBorderColor #5B86C8
+skinparam databaseFontColor #172033
+skinparam participantPadding 16
+skinparam boxPadding 10
+skinparam usecaseBackgroundColor #EDF4FF
+skinparam usecaseBorderColor #5B86C8
+skinparam usecaseBorderThickness 1.8
+skinparam usecaseFontColor #172033
+skinparam usecaseFontSize 13
+skinparam rectangleBackgroundColor #F7FAFF
+skinparam rectangleBorderColor #5B86C8
+skinparam rectangleBorderThickness 1.8
+skinparam rectangleFontColor #172033
+skinparam classBackgroundColor #EDF4FF
+skinparam classBorderColor #5B86C8
+skinparam classBorderThickness 1.8
+skinparam classFontColor #172033
+skinparam classAttributeFontColor #172033
+skinparam classFontSize 13
+skinparam classAttributeFontSize 12
+skinparam classArrowColor #333333
+skinparam classArrowThickness 1.5
+skinparam classAttributeIconSize 0
+skinparam packageBackgroundColor #F7FAFF
+skinparam packageBorderColor #9DB9E0
+skinparam packageFontColor #172033
+skinparam activityBackgroundColor #EDF4FF
+skinparam activityBorderColor #5B86C8
+skinparam activityBorderThickness 1.8
+skinparam activityFontColor #172033
+skinparam activityFontSize 13
+skinparam activityDiamondBackgroundColor #EDF4FF
+skinparam activityDiamondBorderColor #5B86C8
+skinparam activityDiamondFontColor #172033
+skinparam activityStartColor #111111
+skinparam activityEndColor #111111
+skinparam swimlaneTitleBackgroundColor #DCE9FA
+skinparam swimlaneTitleFontColor #172033
+skinparam swimlaneBorderColor #5B86C8
+skinparam swimlaneBorderThickness 1.5
+
+title 流程二：学生自主订购与退换申请跨职能流程图（成员C）
+|学生|
+start
+:登录系统并进入“可选教材目录”;
+|系统|
+:按学年学期与班级加载状态为“已发布”的\n教材科目池(H1);
+if (存在已发布科目池?) then (是)
+  :展示教材清单、发布单价快照、限购上限与\n截止时间;
+else (否)
+  :提示“当前学期暂无已发布教材科目池”;
+  stop
+endif
+|学生|
+:勾选教材并填写订购数量，提交自主订购单;
+|系统|
+:校验是否在订购截止时间前;
+if (已超过截止时间?) then (是-异常流1)
+  :红色提示“订购已截止”，拒绝提交;
+  stop
+else (否)
+  :校验限购上限及是否同教材重复有效订购;
+  if (校验通过?) then (是)
+    :逐明细保存单价快照与批次截止时间，\n生成学生订购单SG及订购明细(已确认);
+  else (否-异常流2)
+    :红色提示超限购或重复订购，返回修改;
+    stop
+  endif
+endif
+|学生|
+if (截止前需修改或撤销?) then (是)
+  :发起修改数量或撤销订购(UC-08);
+  |系统|
+  :校验未过截止时间后更新数量或\n置状态为“已取消”(不计入M3汇总H2);
+endif
+|学生|
+:等待采购到货并完成领书(M3/M4);
+if (领书后发现缺页/错发/损坏?) then (是-异常流3)
+  :选择领取记录，提交退换申请(UC-09);
+  |系统|
+  :校验在退换期限内且申请数<=已领数，\n生成待处理退换单TH;
+  |教材管理员|
+  :在M4(UC-19)审核并执行退换回滚，\n回写状态(H5);
+endif
+|学生|
+:在“我的订购记录”(UC-10)查看\n订购、领取与退换结果;
+stop
+@enduml

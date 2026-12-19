@@ -23,17 +23,16 @@
       </c:if>
 
       <div class="alert alert-info">
-        订购须知：仅显示状态为“已发布”的本学期教材科目池；同一学期同一教材不可重复有效订购；教材单价按下单时档案价快照核算。
+        订购须知：仅显示状态为“已发布”的本学期教材科目池；同一学期同一教材不可重复有效订购；教材单价取科目池发布时保存的单价快照核算（H1）；学生身份取自登录会话。
       </div>
 
       <form method="post" action="${pageContext.request.contextPath}/m2/order" onsubmit="return validateOrderForm();">
         <input type="hidden" name="semester" value="${semester}" />
-        <input type="hidden" name="studentId" value="${empty student ? 'S003' : student.studentId}" />
 
         <div class="toolbar">
           <div class="query-group">
             <label>当前学生：</label>
-            <span><strong>${empty student ? 'S003' : student.studentId} ${student.studentName}</strong>（${student.className}）</span>
+            <span><strong>${student.studentId} ${student.studentName}</strong>（${student.className}）</span>
             <label style="margin-left:16px;">学年学期：</label>
             <span><strong>${semester}</strong></span>
           </div>

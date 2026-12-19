@@ -1,0 +1,162 @@
+@startuml
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Microsoft YaHei"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam dpi 200
+skinparam titleFontSize 19
+skinparam titleFontColor #1F2D3D
+skinparam arrowColor #333333
+skinparam arrowThickness 1.5
+skinparam arrowFontColor #172033
+skinparam arrowFontSize 13
+skinparam sequenceArrowColor #333333
+skinparam sequenceArrowThickness 1.5
+skinparam sequenceArrowFontColor #172033
+skinparam sequenceArrowFontSize 13
+skinparam sequenceLifeLineBorderColor #5B86C8
+skinparam sequenceLifeLineBackgroundColor #FFFFFF
+skinparam sequenceParticipantBackgroundColor #EDF4FF
+skinparam sequenceParticipantBorderColor #5B86C8
+skinparam sequenceParticipantBorderThickness 1.8
+skinparam sequenceParticipantFontColor #172033
+skinparam sequenceParticipantFontSize 13
+skinparam sequenceGroupBackgroundColor #F7FAFF
+skinparam sequenceGroupBorderColor #9DB9E0
+skinparam sequenceGroupHeaderFontColor #172033
+skinparam actorBackgroundColor #FFFFFF
+skinparam actorBorderColor #333333
+skinparam actorFontColor #172033
+skinparam boundaryBackgroundColor #EDF4FF
+skinparam boundaryBorderColor #5B86C8
+skinparam boundaryFontColor #172033
+skinparam controlBackgroundColor #EDF4FF
+skinparam controlBorderColor #5B86C8
+skinparam controlFontColor #172033
+skinparam entityBackgroundColor #EDF4FF
+skinparam entityBorderColor #5B86C8
+skinparam entityFontColor #172033
+skinparam databaseBackgroundColor #EDF4FF
+skinparam databaseBorderColor #5B86C8
+skinparam databaseFontColor #172033
+skinparam participantPadding 16
+skinparam boxPadding 10
+skinparam usecaseBackgroundColor #EDF4FF
+skinparam usecaseBorderColor #5B86C8
+skinparam usecaseBorderThickness 1.8
+skinparam usecaseFontColor #172033
+skinparam usecaseFontSize 13
+skinparam rectangleBackgroundColor #F7FAFF
+skinparam rectangleBorderColor #5B86C8
+skinparam rectangleBorderThickness 1.8
+skinparam rectangleFontColor #172033
+skinparam classBackgroundColor #EDF4FF
+skinparam classBorderColor #5B86C8
+skinparam classBorderThickness 1.8
+skinparam classFontColor #172033
+skinparam classAttributeFontColor #172033
+skinparam classFontSize 13
+skinparam classAttributeFontSize 12
+skinparam classArrowColor #333333
+skinparam classArrowThickness 1.5
+skinparam classAttributeIconSize 0
+skinparam packageBackgroundColor #F7FAFF
+skinparam packageBorderColor #9DB9E0
+skinparam packageFontColor #172033
+skinparam activityBackgroundColor #EDF4FF
+skinparam activityBorderColor #5B86C8
+skinparam activityBorderThickness 1.8
+skinparam activityFontColor #172033
+skinparam activityFontSize 13
+skinparam activityDiamondBackgroundColor #EDF4FF
+skinparam activityDiamondBorderColor #5B86C8
+skinparam activityDiamondFontColor #172033
+skinparam activityStartColor #111111
+skinparam activityEndColor #111111
+skinparam swimlaneTitleBackgroundColor #DCE9FA
+skinparam swimlaneTitleFontColor #172033
+skinparam swimlaneBorderColor #5B86C8
+skinparam swimlaneBorderThickness 1.5
+
+title M2 学生订购售后分层设计类图（成员C）
+package "com.textbook.m2.controller" {
+  class OrderServlet {
+    - orderService: OrderService
+    + doGet(req, resp): void
+    + doPost(req, resp): void
+    - requireLoginStudent(req, resp): Student
+  }
+}
+package "com.textbook.m2.service" {
+  interface OrderService {
+    + getStudentInfo(studentId: String): Student
+    + getStudentByUserId(userId: long): Student
+    + getPublishedPoolTextbooks(semester: String, className: String): List<PoolTextbookVO>
+    + submitSelfOrder(studentId: String, semester: String, poolItemQtyMap: Map, remark: String): StudentOrder
+  }
+  class OrderServiceImpl implements OrderService {
+    - orderDAO: OrderDAO
+    - rollbackQuietly(conn: Connection): void
+  }
+}
+package "com.textbook.m2.dao" {
+  interface OrderDAO {
+    + findStudentById(studentId: String): Student
+    + findStudentByUserId(userId: long): Student
+    + listPublishedPoolTextbooks(semester: String, className: String): List<PoolTextbookVO>
+    + findPoolItemById(conn: Connection, poolItemId: Long): PoolTextbookVO
+    + existsActiveOrderForTextbook(conn: Connection, studentId: String, semester: String, textbookId: String): boolean
+    + generateNextOrderId(conn: Connection, semester: String): String
+    + insertStudentOrder(conn: Connection, order: StudentOrder): void
+    + insertOrderItem(conn: Connection, item: OrderItem): void
+  }
+  class OrderDAOImpl implements OrderDAO
+  class DBUtil {
+    + {static} getConnection(): Connection
+    + {static} close(rs, ps, conn): void
+  }
+}
+package "com.textbook.m2.entity" {
+  class Student {
+    - studentId: String
+    - userId: Long
+    - studentName: String
+    - classId: String
+    - status: String
+    + isActiveEnrolled(): boolean
+  }
+  class StudentOrder {
+    - orderId: String
+    - studentId: String
+    - semester: String
+    - totalQty: int
+    - totalAmount: BigDecimal
+    - status: String
+    - submitTime: Date
+    - deadlineTime: Date
+    + recalculateTotals(): void
+    + isValidForSummary(): boolean
+  }
+  class OrderItem {
+    - orderItemId: Long
+    - orderId: String
+    - poolItemId: Long
+    - textbookId: String
+    - qty: int
+    - unitPrice: BigDecimal
+    - deadlineTime: Date
+    - pickedQty: int
+    - status: String
+    + calculateSubtotal(): BigDecimal
+    + validateLimit(maxQty: int): boolean
+  }
+}
+OrderServlet --> OrderService
+OrderServiceImpl --> OrderDAO
+OrderDAOImpl ..> DBUtil
+OrderServiceImpl ..> StudentOrder
+StudentOrder "1" *-- "1..*" OrderItem
+Student "1" -- "0..*" StudentOrder
+@enduml

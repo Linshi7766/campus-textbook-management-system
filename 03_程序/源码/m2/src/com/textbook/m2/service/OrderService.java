@@ -15,6 +15,9 @@ public interface OrderService {
     /** 查询学生信息 */
     Student getStudentInfo(String studentId);
 
+    /** 按公共用户主键 user_id 查询当前登录学生档案（登录会话身份映射） */
+    Student getStudentByUserId(long userId);
+
     /** 加载当前学期已发布的可选教材科目池（H1） */
     List<PoolTextbookVO> getPublishedPoolTextbooks(String semester, String className);
 

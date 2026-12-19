@@ -1,0 +1,4 @@
+编译命令: javac --release 8 -encoding UTF-8 -cp tomcat9/servlet-api.jar;mssql-jdbc.jar -d classes <M2 12个java源文件>
+结果: COMPILE OK (0 error)
+输出:
+

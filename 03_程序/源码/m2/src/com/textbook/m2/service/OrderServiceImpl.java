@@ -22,7 +22,8 @@ import java.util.Map;
  *   2) 必须在订购开放时间与截止时间窗口内（备选流：订购已截止）
  *   3) 订购数量为正整数且不超过科目池限购上限
  *   4) 同一学生同学期同教材禁止重复有效订购（备选流：重复订购）
- *   5) 单价取下单时教材档案价格快照，主表与明细在同一 SQL Server 事务中提交
+ *   5) 单价取 H1 冻结口径的科目池发布单价快照（pool_item.price_snapshot，随明细落库），
+ *      明细逐条保存所属批次截止时间快照，订单级截止时间取所选明细中最早者，主表与明细在同一 SQL Server 事务中提交
  */
 public class OrderServiceImpl implements OrderService {
 
@@ -34,6 +35,15 @@ public class OrderServiceImpl implements OrderService {
             return orderDAO.findStudentById(studentId);
         } catch (SQLException e) {
             throw new RuntimeException("查询学生信息失败：" + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public Student getStudentByUserId(long userId) {
+        try {
+            return orderDAO.findStudentByUserId(userId);
+        } catch (SQLException e) {
+            throw new RuntimeException("按登录用户查询学生档案失败：" + e.getMessage(), e);
         }
     }
 
@@ -69,7 +79,8 @@ public class OrderServiceImpl implements OrderService {
             conn.setAutoCommit(false);
 
             Date now = new Date();
-            Date batchDeadline = null;
+            // 多科目池订单：订单级 deadline_time 保存所选明细中最早的截止时间（保守口径），明细各自保存本批次截止时间
+            Date earliestDeadline = null;
             List<OrderItem> validItems = new ArrayList<OrderItem>();
 
             for (Map.Entry<Long, Integer> entry : poolItemQtyMap.entrySet()) {
@@ -92,7 +103,11 @@ public class OrderServiceImpl implements OrderService {
                 if (poolVO.getOrderDeadline() != null && now.after(poolVO.getOrderDeadline())) {
                     throw new IllegalArgumentException("订购已截止（截止时间：" + poolVO.getOrderDeadline() + "），无法提交订购");
                 }
-                batchDeadline = poolVO.getOrderDeadline();
+                // 逐条明细保存所属批次的截止时间快照；订单级取所有明细中最早的截止时间，避免只取最后一条明细的截止时间
+                Date itemDeadline = poolVO.getOrderDeadline();
+                if (itemDeadline != null && (earliestDeadline == null || itemDeadline.before(earliestDeadline))) {
+                    earliestDeadline = itemDeadline;
+                }
 
                 // 规则3：校验每生限购上限
                 if (qty > poolVO.getMaxQty()) {
@@ -106,7 +121,7 @@ public class OrderServiceImpl implements OrderService {
                             + "）在 " + semester + " 学期已存在有效订购，禁止重复订购");
                 }
 
-                // 规则5：构造订购明细并快照下单时单价
+                // 规则5：构造订购明细并写入 H1 科目池发布时的单价快照与明细级截止时间快照
                 OrderItem item = new OrderItem();
                 item.setPoolItemId(poolItemId);
                 item.setTextbookId(poolVO.getTextbookId());
@@ -114,6 +129,7 @@ public class OrderServiceImpl implements OrderService {
                 item.setSemester(semester);
                 item.setQty(qty);
                 item.setUnitPrice(poolVO.getPrice());
+                item.setDeadlineTime(itemDeadline);
                 item.setPickedQty(0);
                 item.setStatus("已确认");
                 validItems.add(item);
@@ -127,7 +143,7 @@ public class OrderServiceImpl implements OrderService {
             order.setSemester(semester);
             order.setStatus("已确认");
             order.setSubmitTime(now);
-            order.setDeadlineTime(batchDeadline);
+            order.setDeadlineTime(earliestDeadline);
             order.setRemark(remark);
             order.setItems(validItems);
             order.recalculateTotals();
